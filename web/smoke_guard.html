@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>听音降频守夜人 · 老年听损友好 4G 烟感守护台</title>
+  <style>
+    :root {
+      /* 温暖明亮浅色 · 微软 Fluent 2 色彩体系 */
+      --bg-mica: #F8F5F0;
+      --bg-subtle: #F2EDE5;
+      --bg-acrylic: rgba(248, 245, 240, 0.86);
+      --surface-card: #FFFFFF;
+      --surface-hover: #FCFBF9;
+      --surface-tint: #FBF8F3;
+
+      --border-subtle: #E6DFD5;
+      --border-strong: #D5CCC0;
+      --border-bevel: #CFC5B8;
+
+      --ink-primary: #1D1B18;
+      --ink-secondary: #565049;
+      --ink-tertiary: #726B62;
+
+      --fluent-brand: #0067B8;
+      --fluent-brand-hover: #005A9E;
+      --fluent-brand-pressed: #004C87;
+      --fluent-brand-tint: #EEF6FC;
+      --fluent-brand-border: #B8D9F2;
+
+      --warm-amber: #B25900;
+      --warm-amber-bg: #FFF6E8;
+      --warm-amber-border: #EED1A4;
+
+      --safe-green: #107C10;
+      --safe-green-bg: #EFF8EE;
+      --safe-green-border: #B9DFB7;
+
+      --alert-red: #C42B1C;
+      --alert-red-bg: #FDEEEC;
+      --alert-red-border: #F2B8B2;
+
+      --shadow-card: 0 1px 2px rgba(29, 27, 24, 0.05), 0 4px 12px rgba(29, 27, 24, 0.03);
+      --shadow-flyout: 0 8px 24px rgba(29, 27, 24, 0.09), 0 1px 3px rgba(29, 27, 24, 0.05);
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-mica);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--fluent-brand);
+      outline-offset: 2px;
+    }
+
+    /* 顶部微软 Fluent Acrylic 命令栏 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: var(--bg-acrylic);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, #0067B8, #0B7AD1);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 103, 184, 0.24);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--safe-green);
+      flex-shrink: 0;
+    }
+    .dot.warn { background: var(--warm-amber); }
+    .dot.danger { background: var(--alert-red); }
+    .dot.off { background: #8E877E; }
+
+    .device-select {
+      min-height: 38px;
+      padding: 6px 32px 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      border-bottom-color: var(--border-bevel);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Fluent 2 按钮规范 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      border-bottom-color: var(--border-bevel);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-hover); border-color: #C4B9AA; }
+    .btn:active { transform: translateY(0.5px); background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--fluent-brand);
+      border-color: var(--fluent-brand);
+      border-bottom-color: var(--fluent-brand-pressed);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--fluent-brand-hover); border-color: var(--fluent-brand-hover); }
+
+    .btn-amber {
+      background: var(--warm-amber-bg);
+      border-color: var(--warm-amber-border);
+      color: var(--warm-amber);
+    }
+    .btn-amber:hover { background: #FCEAD1; }
+
+    .btn-danger {
+      background: var(--alert-red);
+      border-color: var(--alert-red);
+      border-bottom-color: #9A2015;
+      color: #FFFFFF;
+    }
+    .btn-danger:hover { background: #AD2518; }
+
+    .btn-safe {
+      background: var(--safe-green);
+      border-color: var(--safe-green);
+      border-bottom-color: #0B5E0B;
+      color: #FFFFFF;
+    }
+    .btn-safe:hover { background: #0E6B0E; }
+
+    /* 主应用壳体：左侧 Fluent 导航栏 + 右侧内容画布 */
+    .app-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      gap: 24px;
+      padding: 20px 24px 48px;
+      align-items: start;
+    }
+
+    .nav-rail {
+      position: sticky;
+      top: 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-group-label {
+      padding: 8px 14px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-tertiary);
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink-primary);
+    }
+
+    .nav-item.active {
+      background: var(--surface-card);
+      border-color: var(--border-subtle);
+      color: var(--ink-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* 微软 Fluent 2 标志性左侧 3px 选中指示条 */
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--fluent-brand);
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+    .nav-badge.danger { background: var(--alert-red-bg); color: var(--alert-red); }
+
+    .nfpa-side-card {
+      margin-top: 16px;
+      padding: 14px 15px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-tint);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .nfpa-side-card strong {
+      display: block;
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    .nfpa-stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-top: 1px dashed var(--border-subtle);
+      margin-top: 6px;
+    }
+
+    /* 主内容区 */
+    .main-pane {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .view-section { display: none; flex-direction: column; gap: 18px; }
+    .view-section.active { display: flex; }
+
+    /* Fluent 卡片与层次 */
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px 22px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .card-desc {
+      margin: 3px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Hero 守夜状态横幅 */
+    .hero-banner {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FDF9F2 100%);
+      border-left: 4px solid var(--safe-green);
+    }
+
+    .hero-banner.state-verify {
+      border-left-color: var(--warm-amber);
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF7EA 100%);
+    }
+
+    .hero-banner.state-alarm {
+      border-left-color: var(--alert-red);
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF2F0 100%);
+    }
+
+    .hero-banner.state-call {
+      border-left-color: var(--fluent-brand);
+      background: linear-gradient(135deg, #FFFFFF 0%, #F1F8FE 100%);
+    }
+
+    .state-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .state-tag.safe { background: var(--safe-green-bg); color: var(--safe-green); border: 1px solid var(--safe-green-border); }
+    .state-tag.warn { background: var(--warm-amber-bg); color: var(--warm-amber); border: 1px solid var(--warm-amber-border); }
+    .state-tag.danger { background: var(--alert-red-bg); color: var(--alert-red); border: 1px solid var(--alert-red-border); }
+    .state-tag.brand { background: var(--fluent-brand-tint); color: var(--fluent-brand); border: 1px solid var(--fluent-brand-border); }
+
+    .hero-headline {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink-primary);
+    }
+
+    .hero-meta {
+      font-size: 14px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* 核心视觉亮点：3.1kHz -> 520Hz 降频翻译通道可视化 */
+    .translation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 168px minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .signal-panel {
+      background: var(--surface-tint);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .signal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .signal-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .signal-chip {
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .signal-chip.high { background: var(--alert-red-bg); color: var(--alert-red); }
+    .signal-chip.low { background: var(--warm-amber-bg); color: var(--warm-amber); }
+
+    .bridge-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      padding: 14px 10px;
+      border-radius: var(--radius-md);
+      background: var(--fluent-brand-tint);
+      border: 1px solid var(--fluent-brand-border);
+      color: var(--fluent-brand);
+    }
+
+    .bridge-title { font-size: 13.5px; font-weight: 600; }
+    .bridge-sub { font-size: 12px; color: var(--ink-secondary); }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: 150px;
+      display: block;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+    }
+
+    canvas.tall-canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      border-radius: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* 环境与多源防误报指标行 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-tile {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-val {
+      margin-top: 6px;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--ink-tertiary);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 18px;
+    }
+
+    .equal-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    /* 现场证据录音列表 */
+    .evidence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .evidence-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--surface-tint);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .evidence-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .evidence-canvases {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    audio.fluent-audio {
+      width: 100%;
+      height: 38px;
+    }
+
+    /* A/B 对比实验卡片 */
+    .ab-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ab-card {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--surface-tint);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ab-card.highlight {
+      background: var(--warm-amber-bg);
+      border-color: var(--warm-amber-border);
+    }
+
+    .ab-card h4 { margin: 0; font-size: 15px; }
+    .ab-card p { margin: 0; font-size: 13.5px; color: var(--ink-secondary); flex: 1; }
+
+    /* 事件时间轴与通话表格 */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feed-item {
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-tint);
+    }
+
+    .feed-item.alarm {
+      border-left: 3px solid var(--alert-red);
+      background: #FFF9F8;
+    }
+
+    .feed-item.rejected {
+      border-left: 3px solid var(--safe-green);
+    }
+
+    .feed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .reason-ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    /* 表单控件 */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      border-bottom-color: var(--border-bevel);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+    }
+
+    .hw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .hw-cell {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-tint);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hw-name { font-size: 14px; font-weight: 600; color: var(--ink-primary); }
+    .hw-detail { font-size: 12.5px; color: var(--ink-secondary); }
+
+    .toast-bar {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 80;
+      min-width: 260px;
+      max-width: 420px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: #1D1B18;
+      color: #FFFFFF;
+      font-size: 14px;
+      box-shadow: var(--shadow-flyout);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .toast-bar.show { opacity: 1; transform: translateY(0); }
+
+    .muted { color: var(--ink-secondary); font-size: 13.5px; }
+    .empty-box {
+      padding: 26px;
+      text-align: center;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--ink-secondary);
+      background: var(--surface-tint);
+    }
+
+    @media (max-width: 1080px) {
+      .app-shell { grid-template-columns: 1fr; gap: 16px; padding: 14px 16px 40px; }
+      .nav-rail {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .nav-group-label, .nfpa-side-card { display: none; }
+      .nav-item { width: auto; flex-shrink: 0; }
+      .nav-item.active::before { left: 10px; right: 10px; top: auto; bottom: 2px; width: auto; height: 3px; }
+      .translation-grid { grid-template-columns: 1fr; }
+      .hero-banner, .two-col, .equal-two-col, .ab-grid, .evidence-canvases { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-actions { justify-content: flex-start; }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 10px 14px; }
+      .kpi-grid, .form-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/>
+          <path d="M8.5 12.2c1.2-2.2 2.4 2.2 3.5 0s2.3 2.2 3.5 0"/>
+        </svg>
+      </div>
+      <div style="min-width:0;">
+        <div class="brand-title">听音降频守夜人 · SmokeGuard Nightwatch</div>
+        <div class="brand-sub">老年听损友好 4G 非侵入烟感「3.1kHz → 520Hz」降频翻译守护台</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="status-pill" id="mqttPill">
+        <span class="dot off" id="mqttDot"></span>
+        <span id="mqttText">正在连接 4G 云端...</span>
+      </div>
+      <select class="device-select" id="deviceSelect" aria-label="选择守护终端"></select>
+      <button class="btn" id="btnPing" type="button">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3.5v3.2h-3.2"/></svg>
+        刷新体检
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <nav class="nav-rail" aria-label="主功能导航">
+      <div class="nav-group-label">守护控制台</div>
+      <button class="nav-item active" data-view="overview" type="button">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>
+        <span>守夜总览</span>
+      </button>
+      <button class="nav-item" data-view="audio_lab" type="button">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10h2l2-5 3 10 2.5-6.5L14.5 10H17"/></svg>
+        <span>录音取证与频谱对比</span>
+        <span class="nav-badge tabular" id="badgeEvidence">0</span>
+      </button>
+      <button class="nav-item" data-view="alerts" type="button">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3a5 5 0 0 0-5 5v3.2L3.6 13a.8.8 0 0 0 .6 1.3h11.6a.8.8 0 0 0 .6-1.3L15 11.2V8a5 5 0 0 0-5-5z"/><path d="M8.2 16a2 2 0 0 0 3.6 0"/></svg>
+        <span>告警与家属来电</span>
+        <span class="nav-badge tabular" id="badgeAlerts">0</span>
+      </button>
+      <button class="nav-item" data-view="settings" type="button">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="2.7"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.1 5.1l1.4 1.4M13.5 13.5l1.4 1.4M14.9 5.1l-1.4 1.4M6.5 13.5l-1.4 1.4"/></svg>
+        <span>守护设置与硬件体检</span>
+      </button>
+
+      <div class="nfpa-side-card">
+        <strong>NFPA 72 科学依据</strong>
+        <div>65 岁以上老人优先丧失 3kHz 以上高频听力。研究表明低频 520 Hz 方波比传统 3.1 kHz 烟感更易唤醒熟睡老人。</div>
+        <div class="nfpa-stat-row">
+          <span>3.1 kHz 30秒唤醒率</span>
+          <strong class="tabular" style="display:inline;margin:0;color:var(--alert-red);">56%</strong>
+        </div>
+        <div class="nfpa-stat-row">
+          <span>520 Hz 方波 30秒唤醒率</span>
+          <strong class="tabular" style="display:inline;margin:0;color:var(--safe-green);">92%</strong>
+        </div>
+        <div class="nfpa-stat-row">
+          <span>180秒全程唤醒率</span>
+          <strong class="tabular" style="display:inline;margin:0;color:var(--fluent-brand);">100%</strong>
+        </div>
+      </div>
+    </nav>
+
+    <main class="main-pane">
+      <!-- 视图 1：守夜总览 -->
+      <section class="view-section active" id="view-overview">
+        <div class="card hero-banner" id="heroBanner">
+          <div>
+            <div class="state-tag safe" id="heroStateTag">正在守护监听</div>
+            <h1 class="hero-headline" id="heroHeadline">卧室环境安全，MIC1 周期监听 3.1kHz 烟感中</h1>
+            <div class="hero-meta" id="heroMeta">
+              <span>位置：加载中...</span>
+              <span>最近上报：--</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="btnListenNow" type="button">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/><path d="M5 9.5a5 5 0 0 0 10 0M10 14.5v3"/></svg>
+              现场采样听音
+            </button>
+            <button class="btn btn-amber" id="btnTest520" type="button">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8.5h3l4-3.5v10l-4-3.5H4z"/><path d="M14 7.5a3.5 3.5 0 0 1 0 5"/></svg>
+              实机播 520Hz 唤醒音
+            </button>
+            <button class="btn" id="btnDrill" type="button">全链路消防演练</button>
+            <button class="btn btn-safe" id="btnAckSafe" type="button">确认安全并消音</button>
+          </div>
+        </div>
+
+        <!-- 四项核心守夜指标 -->
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <div class="kpi-label">
+              <span>AHT20 卧室温度与温升</span>
+              <span class="state-tag safe" style="margin:0;padding:1px 7px;font-size:12px;" id="kpiThermalTag">平稳</span>
+            </div>
+            <div class="kpi-val tabular" id="kpiTemp">-- °C</div>
+            <div class="kpi-sub tabular" id="kpiTempSub">湿度 -- %RH，基线温差 --</div>
+          </div>
+
+          <div class="kpi-tile">
+            <div class="kpi-label">
+              <span>GL5528 光照与火光闪烁</span>
+              <span class="state-tag safe" style="margin:0;padding:1px 7px;font-size:12px;" id="kpiLightTag">正常</span>
+            </div>
+            <div class="kpi-val tabular" id="kpiLight">-- V</div>
+            <div class="kpi-sub tabular" id="kpiLightSub">闪烁抖动 Vpp -- V</div>
+          </div>
+
+          <div class="kpi-tile">
+            <div class="kpi-label">
+              <span>Goertzel 拦截与监听计数</span>
+              <span class="state-tag brand" style="margin:0;padding:1px 7px;font-size:12px;">8kHz DSP</span>
+            </div>
+            <div class="kpi-val tabular" id="kpiListen">0 次</div>
+            <div class="kpi-sub tabular" id="kpiListenSub">已拦截噪声误报 0 次</div>
+          </div>
+
+          <div class="kpi-tile">
+            <div class="kpi-label">
+              <span>脱离宽带 4G 蜂窝链路</span>
+              <span class="state-tag safe" style="margin:0;padding:1px 7px;font-size:12px;" id="kpiNetTag">在线</span>
+            </div>
+            <div class="kpi-val tabular" id="kpiRsrp">-- dBm</div>
+            <div class="kpi-sub tabular" id="kpiNetSub">SINR -- dB · 存储 UFS</div>
+          </div>
+        </div>
+
+        <!-- 核心视觉中心：3.1kHz -> 520Hz 降频翻译实时通道 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">实时声学「降频翻译」通道可视化</h2>
+              <p class="card-desc">左侧为开发板 MIC1 采集并经 STM32 Cortex-M4 Goertzel 解析的 6 频段能量与脉冲包络；右侧为符合 NFPA 72 标准的 520 Hz 低频方波 T-3 唤醒输出波形。</p>
+            </div>
+            <div class="status-pill tabular" id="acousticSummaryPill">峰值频点：-- Hz · 节拍：待采样</div>
+          </div>
+
+          <div class="translation-grid">
+            <div class="signal-panel">
+              <div class="signal-head">
+                <span class="signal-label">输入侧：MIC1 8kHz Goertzel 频带监测</span>
+                <span class="signal-chip high tabular" id="chipInFreq">目标 3.0–3.2 kHz</span>
+              </div>
+              <canvas class="viz-canvas" id="canvasGoertzel" width="460" height="150"></canvas>
+              <div class="muted tabular" id="goertzelMetrics">窄带占比：-- · 带外抑制 SNR：-- dB · RMS：--</div>
+            </div>
+
+            <div class="bridge-box">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+              <div class="bridge-title" id="bridgeTitle">非侵入声学翻译</div>
+              <div class="bridge-sub" id="bridgeSub">3.1kHz 高频脉冲<br/>↓<br/>520Hz 方波 + TTS + 4G</div>
+            </div>
+
+            <div class="signal-panel">
+              <div class="signal-head">
+                <span class="signal-label">输出侧：520Hz 低频方波 T-3 唤醒波形</span>
+                <span class="signal-chip low tabular">NFPA 72 · 520 Hz</span>
+              </div>
+              <canvas class="viz-canvas" id="canvas520Wave" width="460" height="150"></canvas>
+              <div class="muted">含 520 / 1560 / 2600 Hz 奇次谐波，0.5s 响 / 0.5s 停 × 3，交替播报中文逃生指引</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 下半区：远程语音安抚 + 最近事件速览 -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">环境趋势与多源防误报曲线</h2>
+                <p class="card-desc">持续追踪 AHT20 室内温度与 GL5528 光照电压变化，与 3.1kHz 声学检测联合过滤误报。</p>
+              </div>
+            </div>
+            <canvas class="tall-canvas" id="canvasTrend" width="600" height="220"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">远程语音安抚与快速指令</h2>
+                <p class="card-desc">通过 4G MQTT 直接向卧室开发板 8Ω 喇叭下发清晰慢速中文语音，无需家庭 Wi-Fi。</p>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label for="ttsInput">安抚或逃生广播内容（自动安全分句）</label>
+              <textarea id="ttsInput" rows="3">张爷爷您好，我是女儿，刚刚收到卧室设备提醒，请不要慌张，确认灶台和电暖器是否关闭，看到请按一下蓝色按钮。</textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnSendTts" type="button">发送到卧室播报</button>
+              <button class="btn" id="btnRecal" type="button">重新校准环境与姿态基线</button>
+            </div>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+              <div style="font-weight:600;margin-bottom:8px;">最近动态</div>
+              <div class="feed-list" id="overviewRecentList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 2：录音取证与 NFPA 72 降频实验室 -->
+      <section class="view-section" id="view-audio_lab">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">NFPA 72 老年听损科学对比与桌面实机触发实验室</h2>
+              <p class="card-desc">点击试听传统 3.1 kHz 烟感与 520 Hz 低频方波的听感差异。也可将手机或电脑扬声器靠近 UniKnect 开发板 MIC1，点击「桌面播放 3.1kHz 烟感音」直接实测非侵入自动降频！</p>
+            </div>
+          </div>
+
+          <div class="ab-grid">
+            <div class="ab-card">
+              <span class="state-tag danger" style="align-self:flex-start;margin:0;">传统烟感 3,100 Hz</span>
+              <h4>高频纯音 T-3（老人极难听清）</h4>
+              <p>多数家用独立烟感位于 3.0–3.2 kHz 高频盲区，65 岁以上听损老人熟睡 30 秒唤醒率仅 56%。可放近开发板 MIC1 做现场真机触发测试。</p>
+              <audio class="fluent-audio" controls preload="none" id="refAudio3100"></audio>
+              <button class="btn btn-danger" id="btnEmit3100WebAudio" type="button">桌面循环播放 3.1kHz 触发实机</button>
+            </div>
+
+            <div class="ab-card highlight">
+              <span class="state-tag warn" style="align-self:flex-start;margin:0;">NFPA 72 推荐 520 Hz</span>
+              <h4>低频方波 T-3（唤醒率高达 92%–100%）</h4>
+              <p>基频 520 Hz 叠加 1560 / 2600 Hz 奇次谐波，穿透门墙能力更强，激活耳蜗低频保留区，夜间无需佩戴助听器也能有效叫醒老人。</p>
+              <audio class="fluent-audio" controls preload="none" id="refAudio520"></audio>
+              <button class="btn btn-amber" id="btnPlay520BoardLab" type="button">让真机喇叭播放 520Hz 唤醒音</button>
+            </div>
+
+            <div class="ab-card">
+              <span class="state-tag safe" style="align-self:flex-start;margin:0;">抗误报对照样本</span>
+              <h4>厨房炒菜与电视宽带噪声</h4>
+              <p>人声与宽带噪声能量主要集中在 400–2000 Hz，STM32 Goertzel 带外抑制比不达标，系统直接拦截，避免半夜误报警惊扰老人与家属。</p>
+              <audio class="fluent-audio" controls preload="none" id="refAudioKitchen"></audio>
+              <button class="btn" id="btnRunNoiseRejectDemo" type="button">运行一次噪声拦截演示</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">老年性耳聋（Presbycusis）频率听阈衰减曲线</h2>
+              <p class="card-desc">纵轴为听阈损失（dB HL，越向下听力衰减越重）。红线标示传统 3.1 kHz 烟感所处的陡峭高频听损区，琥珀线标示本方案翻译后的 520 Hz 低频安全区。</p>
+            </div>
+          </div>
+          <canvas class="tall-canvas" id="canvasPresbycusis" width="900" height="220"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">4G 上传现场 8kHz WAV 录音证据库</h2>
+              <p class="card-desc">每条报警或远程采样均保存真实 8kHz PCM WAV 文件，家属可直接回听现场原声并核对 20 频点高分辨率频谱，一秒区分真假火情。</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label class="btn" for="wavUploadInput" style="margin:0;">上传本地 WAV 跑 Goertzel 复核</label>
+              <input id="wavUploadInput" type="file" accept=".wav,audio/wav" style="display:none;" />
+            </div>
+          </div>
+          <div class="evidence-list" id="evidenceList"></div>
+        </div>
+      </section>
+
+      <!-- 视图 3：告警联动与家属来电 -->
+      <section class="view-section" id="view-alerts">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">7 场景交互演练导演台</h2>
+              <p class="card-desc">面向答辩或社区培训，一键模拟真实声学波形、多源融合火情、误报拦截、家属回拨自动免提与老人确认安全全流程。</p>
+            </div>
+          </div>
+          <div class="scenario-grid">
+            <button class="btn" data-scenario="normal_night" type="button">1. 夜间安静守夜采样</button>
+            <button class="btn" data-scenario="kitchen_noise_reject" type="button">2. 厨房炒菜/电视抗误报</button>
+            <button class="btn btn-amber" data-scenario="smoke_t3_translate" type="button">3. 3.1kHz T-3 触发降频</button>
+            <button class="btn btn-danger" data-scenario="critical_fusion_fire" type="button">4. 声+温升+火光极危融合</button>
+            <button class="btn btn-primary" data-scenario="family_callback_intercom" type="button">5. 家属回拨 2 声自动免提</button>
+            <button class="btn btn-safe" data-scenario="elder_ack_safe" type="button">6. 老人按键确认安全消音</button>
+            <button class="btn" data-scenario="device_displaced" type="button">7. 设备跌落移位防呆提醒</button>
+          </div>
+        </div>
+
+        <div class="equal-two-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">告警与声学判别记录</h2>
+                <p class="card-desc">按 (device_id, event_id) 幂等去重，完整留存融合打分与处置结案信息。</p>
+              </div>
+            </div>
+            <div class="feed-list" id="incidentFeed"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">脱离宽带 4G 语音来电与短信联动流水</h2>
+                <p class="card-desc">展示顺位 VoLTE 外呼、家属回拨自动免提接听及紧急短信触达记录。</p>
+              </div>
+            </div>
+            <div class="feed-list" id="callLogFeed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 4：守护设置与硬件体检 -->
+      <section class="view-section" id="view-settings">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">设备硬件能力自检矩阵</h2>
+              <p class="card-desc">实时反映 STM32 NUCLEO-F413ZH 与 QADP-EC200U 扩展板上各声学、传感及通信子模块运行状态。</p>
+            </div>
+          </div>
+          <div class="hw-grid" id="hwMatrix"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">守夜参数、逃生播报与紧急联系人编排</h2>
+              <p class="card-desc">保存后立即通过 4G MQTT 下发至开发板并持久化至 STM32 Flash。</p>
+            </div>
+          </div>
+
+          <form id="configForm" class="form-grid">
+            <div class="field">
+              <label for="cfgHome">家庭住址标识</label>
+              <input id="cfgHome" type="text" />
+            </div>
+            <div class="field">
+              <label for="cfgRoom">安装房间与距烟感位置</label>
+              <input id="cfgRoom" type="text" />
+            </div>
+            <div class="field">
+              <label for="cfgElder">照护老人称呼</label>
+              <input id="cfgElder" type="text" />
+            </div>
+            <div class="field">
+              <label for="cfgWakeFreq">降频唤醒基频（NFPA 72 标准 520 Hz）</label>
+              <input id="cfgWakeFreq" type="number" min="470" max="570" />
+            </div>
+            <div class="field">
+              <label for="cfgMinRms">声学触发最小响度 RMS（默认 260）</label>
+              <input id="cfgMinRms" type="number" min="60" max="3000" />
+            </div>
+            <div class="field">
+              <label for="cfgConfTh">报警确认置信度阈值（默认 68）</label>
+              <input id="cfgConfTh" type="number" min="45" max="95" />
+            </div>
+            <div class="field">
+              <label for="cfgTempRise">AHT20 异常温升阈值（°C，默认 2.0）</label>
+              <input id="cfgTempRise" type="number" step="0.2" min="0.8" max="15" />
+            </div>
+            <div class="field">
+              <label for="cfgListenInt">周期听音监听间隔（毫秒，默认 9000）</label>
+              <input id="cfgListenInt" type="number" step="500" min="2000" max="60000" />
+            </div>
+            <div class="field full">
+              <label for="cfgEscapeTts">中文适老化慢速逃生指引播报文案</label>
+              <textarea id="cfgEscapeTts" rows="2"></textarea>
+            </div>
+            <div class="field full">
+              <label for="cfgContacts">紧急联系人顺位（每行格式：姓名,电话,角色）</label>
+              <textarea id="cfgContacts" rows="4"></textarea>
+            </div>
+            <div class="field full" style="flex-direction:row;justify-content:flex-end;gap:10px;">
+              <button class="btn btn-primary" type="submit">保存并 4G 下发到设备</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const apiUrl = (rel) => new URL(rel, window.location.href).toString();
+      const state = {
+        snapshot: null,
+        selectedDeviceId: null,
+        activeView: "overview",
+        emitterCtx: null,
+        emitterTimer: null,
+        emitterRunning: false,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function toast(msg) {
+        const el = $("toastBar");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      function fmtTime(ts) {
+        if (!ts) return "--";
+        const d = new Date(Number(ts) * 1000);
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getMonth() + 1}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      async function apiJson(rel, opts = {}) {
+        const res = await fetch(apiUrl(rel), {
+          headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+          ...opts,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      }
+
+      // 切换 Fluent 左侧导航视图
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = btn.getAttribute("data-view");
+          state.activeView = v;
+          document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".view-section").forEach((sec) => {
+            sec.classList.toggle("active", sec.id === "view-" + v);
+          });
+          if (state.snapshot) {
+            renderAll(state.snapshot);
+          }
+        });
+      });
+
+      $("deviceSelect").addEventListener("change", (e) => {
+        state.selectedDeviceId = e.target.value;
+        refreshSnapshot(true);
+      });
+
+      async function sendDeviceAction(action, body = {}, okMsg = "指令已发送") {
+        const dev = state.snapshot && state.snapshot.active_device;
+        if (!dev) return toast("暂无在线守护终端");
+        try {
+          const res = await apiJson(`api/devices/${encodeURIComponent(dev.device_id)}/${action}`, {
+            method: "POST",
+            body: JSON.stringify(body),
+          });
+          const brokers = (res.delivered_brokers || []).length;
+          toast(brokers > 0 ? `${okMsg}（已通过 ${brokers} 路 4G MQTT 下发）` : `${okMsg}（已记录，演示终端本地同步）`);
+          setTimeout(() => refreshSnapshot(false), 700);
+        } catch (err) {
+          toast("指令执行失败：" + err.message);
+        }
+      }
+
+      $("btnPing").addEventListener("click", () => sendDeviceAction("ping", {}, "已发送体检刷新"));
+      $("btnListenNow").addEventListener("click", () => sendDeviceAction("listen_now", {}, "已触发 MIC1 2.8秒现场采样与 WAV 上云"));
+      $("btnTest520").addEventListener("click", () => sendDeviceAction("test_520hz", {}, "已下发 520Hz 低频方波唤醒测试音"));
+      $("btnPlay520BoardLab").addEventListener("click", () => sendDeviceAction("test_520hz", {}, "已下发真机 520Hz 低频方波播放"));
+      $("btnDrill").addEventListener("click", () => sendDeviceAction("drill", {}, "已启动 3.1kHz -> 520Hz 全链路消防演练"));
+      $("btnAckSafe").addEventListener("click", () => sendDeviceAction("ack", { by: "family_web", note: "家属在网页端确认老人安全并静音" }, "已确认老人安全并发送消音"));
+      $("btnRecal").addEventListener("click", () => sendDeviceAction("recalibrate", {}, "已发送环境与安装姿态重新校准"));
+      $("btnSendTts").addEventListener("click", () => {
+        const text = $("ttsInput").value.trim();
+        if (!text) return toast("请先输入播报内容");
+        sendDeviceAction("test_tts", { text }, "已发送远程安抚中文语音");
+      });
+
+      // 7 场景导演台按钮
+      document.querySelectorAll("[data-scenario]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const sc = btn.getAttribute("data-scenario");
+          const dev = state.snapshot && state.snapshot.active_device;
+          const devId = dev ? dev.device_id : "demo_elder_room_01";
+          try {
+            const res = await apiJson("api/demo/scenario", {
+              method: "POST",
+              body: JSON.stringify({ device_id: devId, scenario: sc }),
+            });
+            toast(res.summary || "场景演练完成");
+            refreshSnapshot(false);
+          } catch (err) {
+            toast("演练失败：" + err.message);
+          }
+        });
+      });
+
+      $("btnRunNoiseRejectDemo").addEventListener("click", async () => {
+        const dev = state.snapshot && state.snapshot.active_device;
+        const devId = dev ? dev.device_id : "demo_elder_room_01";
+        try {
+          const res = await apiJson("api/demo/scenario", {
+            method: "POST",
+            body: JSON.stringify({ device_id: devId, scenario: "kitchen_noise_reject" }),
+          });
+          toast(res.summary);
+          refreshSnapshot(false);
+        } catch (err) {
+          toast("演示失败：" + err.message);
+        }
+      });
+
+      // 浏览器 Web Audio 3.1kHz ISO 8201 T-3 桌面触发发声器（可将扬声器靠近开发板 MIC1 实测！）
+      function stopWebAudioEmitter() {
+        state.emitterRunning = false;
+        if (state.emitterTimer) {
+          clearInterval(state.emitterTimer);
+          state.emitterTimer = null;
+        }
+        if (state.emitterCtx) {
+          try { state.emitterCtx.close(); } catch (_) {}
+          state.emitterCtx = null;
+        }
+        $("btnEmit3100WebAudio").textContent = "桌面循环播放 3.1kHz 触发实机";
+      }
+
+      $("btnEmit3100WebAudio").addEventListener("click", () => {
+        if (state.emitterRunning) {
+          stopWebAudioEmitter();
+          toast("已停止 3.1kHz 桌面模拟发声");
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return toast("当前浏览器不支持 Web Audio");
+        const ctx = new AudioCtx();
+        state.emitterCtx = ctx;
+        state.emitterRunning = true;
+        $("btnEmit3100WebAudio").textContent = "停止 3.1kHz 模拟发声（正在输出 T-3）";
+
+        const playT3Cycle = () => {
+          if (!state.emitterRunning || !state.emitterCtx) return;
+          const now = ctx.currentTime + 0.03;
+          [0.0, 1.0, 2.0].forEach((offset) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(3100, now + offset);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.32, now + offset + 0.015);
+            gain.gain.setValueAtTime(0.32, now + offset + 0.48);
+            gain.gain.linearRampToValueAtTime(0.001, now + offset + 0.50);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.52);
+          });
+        };
+        playT3Cycle();
+        state.emitterTimer = setInterval(playT3Cycle, 4000);
+        toast("正在播放标准 3.1kHz ISO 8201 T-3，可将扬声器靠近开发板 MIC1 触发实机");
+      });
+
+      // 上传本地 WAV 跑 Goertzel 复核
+      $("wavUploadInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const dev = state.snapshot && state.snapshot.active_device;
+        const devId = dev ? dev.device_id : "demo_elder_room_01";
+        try {
+          const buf = await file.arrayBuffer();
+          const res = await fetch(
+            apiUrl(`api/evidence/upload?device_id=${encodeURIComponent(devId)}&sample_type=user_upload`),
+            { method: "POST", headers: { "Content-Type": "audio/wav" }, body: buf }
+          );
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || "upload failed");
+          const ev = data.evidence;
+          toast(`WAV 复核完成：峰值 ${ev.peak_freq_hz || "--"}Hz · 节拍 ${ev.cadence_type} · 评分 ${ev.confidence}`);
+          refreshSnapshot(false);
+        } catch (err) {
+          toast("WAV 上传复核失败：" + err.message);
+        } finally {
+          e.target.value = "";
+        }
+      });
+
+      // 配置表单保存并下发
+      $("configForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const contacts = $("cfgContacts").value
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => {
+            const parts = line.split(/[,，]/).map((s) => s.trim());
+            return { name: parts[0] || "紧急联系人", phone: parts[1] || "", role: parts[2] || "家属" };
+          })
+          .filter((c) => c.phone.length >= 3);
+
+        const patch = {
+          home_name: $("cfgHome").value.trim(),
+          room_label: $("cfgRoom").value.trim(),
+          elder_name: $("cfgElder").value.trim(),
+          wakeup_freq_hz: Number($("cfgWakeFreq").value || 520),
+          min_rms: Number($("cfgMinRms").value || 260),
+          alarm_confidence_threshold: Number($("cfgConfTh").value || 68),
+          temp_rise_c: Number($("cfgTempRise").value || 2.0),
+          listen_interval_ms: Number($("cfgListenInt").value || 9000),
+          escape_tts_text: $("cfgEscapeTts").value.trim(),
+          contacts,
+        };
+        await sendDeviceAction("config", { config: patch }, "配置已保存并同步至守护设备");
+      });
+
+      // 绘制 6 频段 Goertzel 能量柱状图
+      function drawGoertzelSpectrum(canvas, acoustic) {
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 440;
+        const h = canvas.clientHeight || 150;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const bands = (acoustic && acoustic.spectrum_bands) || {
+          "520": 4, "1000": 9, "2000": 6, "3000": 3, "3100": 5, "3200": 3,
+        };
+        const keys = ["520", "1000", "2000", "3000", "3100", "3200"];
+        const padL = 34, padR = 14, padT = 16, padB = 28;
+        const chartW = w - padL - padR;
+        const chartH = h - padT - padB;
+
+        // 3.0–3.2kHz 目标报警高亮区
+        const x3k = padL + (3 / keys.length) * chartW;
+        ctx.fillStyle = "rgba(196, 43, 28, 0.06)";
+        ctx.fillRect(x3k, padT, chartW * 0.5, chartH);
+
+        // 网格线
+        ctx.strokeStyle = "#ECE6DC";
+        ctx.lineWidth = 1;
+        [0, 50, 100].forEach((pct) => {
+          const y = padT + chartH * (1 - pct / 100);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = "#726B62";
+          ctx.font = "11px Segoe UI, sans-serif";
+          ctx.fillText(pct + "%", 4, y + 4);
+        });
+
+        const colW = chartW / keys.length;
+        keys.forEach((k, idx) => {
+          const val = Math.max(2, Math.min(100, Number(bands[k] || 0)));
+          const barW = Math.min(34, colW * 0.56);
+          const x = padL + idx * colW + (colW - barW) / 2;
+          const bh = (val / 100) * chartH;
+          const y = padT + chartH - bh;
+
+          const isTarget = Number(k) >= 3000;
+          const isLow = k === "520";
+          ctx.fillStyle = isTarget ? "#C42B1C" : (isLow ? "#C76B14" : "#8EA4B8");
+          ctx.beginPath();
+          ctx.roundRect(x, y, barW, bh, [4, 4, 0, 0]);
+          ctx.fill();
+
+          ctx.fillStyle = "#1D1B18";
+          ctx.font = "600 11px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(Math.round(val) + "%", x + barW / 2, Math.max(12, y - 4));
+
+          ctx.fillStyle = isTarget ? "#9F2316" : "#565049";
+          ctx.font = "11.5px Segoe UI, sans-serif";
+          ctx.fillText(k + "Hz", x + barW / 2, h - 8);
+        });
+        ctx.textAlign = "left";
+      }
+
+      // 绘制 520Hz 低频方波 T-3 节拍输出示意图
+      function draw520SquareWave(canvas, isAlarmActive) {
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 440;
+        const h = canvas.clientHeight || 150;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const padX = 16, padT = 22, padB = 26;
+        const cw = w - padX * 2;
+        const ch = h - padT - padB;
+        const midY = padT + ch / 2;
+
+        // 基准线
+        ctx.strokeStyle = "#ECE6DC";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, midY);
+        ctx.lineTo(w - padX, midY);
+        ctx.stroke();
+
+        // 4.0s ISO 8201 T-3 脉冲时间窗：0-0.5, 1.0-1.5, 2.0-2.5 为方波 ON；2.5-4.0 为静音
+        const pulses = [[0.0, 0.5], [1.0, 1.5], [2.0, 2.5]];
+        pulses.forEach(([s, e], i) => {
+          const x0 = padX + (s / 4.0) * cw;
+          const x1 = padX + (e / 4.0) * cw;
+          ctx.fillStyle = isAlarmActive ? "rgba(196, 43, 28, 0.10)" : "rgba(178, 89, 0, 0.09)";
+          ctx.fillRect(x0, padT, x1 - x0, ch);
+          ctx.fillStyle = isAlarmActive ? "#C42B1C" : "#B25900";
+          ctx.font = "600 11px Segoe UI, sans-serif";
+          ctx.fillText(`T3-${i + 1}`, x0 + 6, padT + 12);
+        });
+
+        // 方波连线
+        ctx.strokeStyle = isAlarmActive ? "#C42B1C" : "#B25900";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        const amp = ch * 0.34;
+        const steps = 240;
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * 4.0;
+          const x = padX + (i / steps) * cw;
+          const inPulse = pulses.some(([s, e]) => t >= s && t <= e);
+          const sq = inPulse ? (Math.sin(t * Math.PI * 2 * 18) >= 0 ? -amp : amp) : 0;
+          const y = midY + sq;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#565049";
+        ctx.font = "11px Segoe UI, sans-serif";
+        ["0.0s", "0.5s", "1.0s", "1.5s", "2.0s", "2.5s", "4.0s (T-3周期)"].forEach((lbl, idx) => {
+          const ts = [0, 0.5, 1.0, 1.5, 2.0, 2.5, 4.0][idx];
+          const x = padX + (ts / 4.0) * cw;
+          ctx.textAlign = idx === 6 ? "right" : "left";
+          ctx.fillText(lbl, x, h - 7);
+        });
+        ctx.textAlign = "left";
+      }
+
+      // 绘制环境温升与光照趋势图
+      function drawTrendCanvas(canvas, telemetry) {
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 560;
+        const h = canvas.clientHeight || 220;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const pts = (telemetry || []).filter((r) => r.temp_c != null || r.light_v != null);
+        if (pts.length < 2) {
+          ctx.fillStyle = "#726B62";
+          ctx.font = "13px Segoe UI, sans-serif";
+          ctx.fillText("等待设备持续上报温湿度与光敏趋势...", 24, h / 2);
+          return;
+        }
+
+        const padL = 44, padR = 46, padT = 26, padB = 28;
+        const cw = w - padL - padR;
+        const ch = h - padT - padB;
+
+        const temps = pts.map((p) => Number(p.temp_c || 24));
+        const tMin = Math.floor(Math.min(...temps) - 2);
+        const tMax = Math.ceil(Math.max(...temps) + 2);
+        const tSpan = Math.max(4, tMax - tMin);
+
+        ctx.strokeStyle = "#ECE6DC";
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + (i / 4) * ch;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          const tv = tMax - (i / 4) * tSpan;
+          ctx.fillStyle = "#B25900";
+          ctx.font = "11px Segoe UI, sans-serif";
+          ctx.fillText(tv.toFixed(0) + "°C", 6, y + 4);
+        }
+
+        // 温度曲线（暖琥珀）
+        ctx.strokeStyle = "#C76B14";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = padL + (idx / (pts.length - 1)) * cw;
+          const y = padT + ((tMax - Number(p.temp_c || 24)) / tSpan) * ch;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // 光敏电压曲线（微软蓝，0~3.3V）
+        ctx.strokeStyle = "#0067B8";
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = padL + (idx / (pts.length - 1)) * cw;
+          const lv = Number(p.light_v != null ? p.light_v : 1.5);
+          const y = padT + ((3.3 - Math.min(3.3, Math.max(0, lv))) / 3.3) * ch;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 图例
+        ctx.fillStyle = "#C76B14";
+        ctx.fillRect(padL, 8, 12, 3);
+        ctx.fillStyle = "#1D1B18";
+        ctx.font = "12px Segoe UI, sans-serif";
+        ctx.fillText("AHT20 室温 (°C)", padL + 17, 13);
+
+        ctx.fillStyle = "#0067B8";
+        ctx.fillRect(padL + 132, 8, 12, 3);
+        ctx.fillStyle = "#1D1B18";
+        ctx.fillText("GL5528 光敏电压 (V，越低越亮)", padL + 149, 13);
+      }
+
+      // 绘制老年性耳聋听力衰减曲线
+      function drawPresbycusisChart(canvas, nfpa) {
+        if (!canvas || !nfpa) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 820;
+        const h = canvas.clientHeight || 220;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const rows = nfpa.presbycusis_curve_db || [];
+        if (!rows.length) return;
+        const padL = 52, padR = 24, padT = 26, padB = 30;
+        const cw = w - padL - padR;
+        const ch = h - padT - padB;
+
+        const xFor = (i) => padL + (i / (rows.length - 1)) * cw;
+        const yFor = (db) => padT + (db / 80.0) * ch;
+
+        // 水平听损网格（0 ~ 80 dB HL）
+        ctx.strokeStyle = "#ECE6DC";
+        ctx.lineWidth = 1;
+        [0, 20, 40, 60, 80].forEach((db) => {
+          const y = yFor(db);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = "#565049";
+          ctx.font = "11px Segoe UI, sans-serif";
+          ctx.fillText(db + " dB", 8, y + 4);
+        });
+
+        // 标注 520Hz 与 3100Hz 垂直对照带
+        const x520 = xFor(1);
+        const x3100 = xFor(4);
+        ctx.fillStyle = "rgba(178, 89, 0, 0.09)";
+        ctx.fillRect(x520 - 24, padT, 48, ch);
+        ctx.fillStyle = "rgba(196, 43, 28, 0.09)";
+        ctx.fillRect(x3100 - 24, padT, 48, ch);
+
+        const drawSeries = (key, color, dash, label) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash(dash);
+          ctx.beginPath();
+          rows.forEach((r, i) => {
+            const x = xFor(i), y = yFor(r[key]);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+          rows.forEach((r, i) => {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(xFor(i), yFor(r[key]), 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        };
+
+        drawSeries("normal", "#107C10", [], "青年正常听力");
+        drawSeries("age65", "#0067B8", [6, 3], "65+ 轻中度高频听损");
+        drawSeries("age75", "#C42B1C", [], "75+ 典型老年性耳聋");
+
+        rows.forEach((r, i) => {
+          ctx.fillStyle = r.hz === 3100 ? "#C42B1C" : (r.hz === 520 ? "#B25900" : "#565049");
+          ctx.font = (r.hz === 3100 || r.hz === 520) ? "600 12px Segoe UI, sans-serif" : "11.5px Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(r.hz + " Hz", xFor(i), h - 8);
+        });
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = "#B25900";
+        ctx.font = "600 11.5px Segoe UI, sans-serif";
+        ctx.fillText("520Hz 唤醒保留区", x520 - 42, padT - 8);
+        ctx.fillStyle = "#C42B1C";
+        ctx.fillText("3.1kHz 高频衰减悬崖", x3100 - 52, padT - 8);
+      }
+
+      // 绘制证据卡片波形与细致频谱
+      function drawMiniWaveform(canvas, wf) {
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 320;
+        const h = canvas.clientHeight || 110;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const arr = wf && wf.length ? wf : [2, 3, 2, 3];
+        const mid = h / 2;
+        const step = (w - 16) / arr.length;
+        ctx.fillStyle = "#0067B8";
+        arr.forEach((v, idx) => {
+          const amp = Math.max(2, (Number(v) / 100) * (h * 0.42));
+          ctx.fillRect(8 + idx * step, mid - amp, Math.max(1.5, step - 1), amp * 2);
+        });
+      }
+
+      function drawMiniSpectrum(canvas, spec) {
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 320;
+        const h = canvas.clientHeight || 110;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const arr = spec && spec.length ? spec : [];
+        if (!arr.length) return;
+        const padB = 18;
+        const ch = h - padB - 10;
+        const col = (w - 16) / arr.length;
+        arr.forEach((item, idx) => {
+          const val = Math.max(2, Math.min(100, Number(item.pct || 0)));
+          const bh = (val / 100) * ch;
+          const hz = Number(item.hz || 0);
+          ctx.fillStyle = (hz >= 2950 && hz <= 3250) ? "#C42B1C" : (hz === 520 ? "#C76B14" : "#8EA4B8");
+          ctx.fillRect(8 + idx * col, h - padB - bh, Math.max(4, col - 2), bh);
+          if (hz === 520 || hz === 1000 || hz === 2000 || hz === 3100) {
+            ctx.fillStyle = "#565049";
+            ctx.font = "10px Segoe UI, sans-serif";
+            ctx.fillText(hz === 3100 ? "3.1k" : (hz >= 1000 ? (hz / 1000) + "k" : String(hz)), 6 + idx * col, h - 4);
+          }
+        });
+      }
+
+      function renderAll(snap) {
+        state.snapshot = snap;
+
+        // 顶部 MQTT 胶囊
+        const mqOk = snap.mqtt && snap.mqtt.connected;
+        $("mqttDot").className = "dot " + (mqOk ? "" : "warn");
+        $("mqttText").textContent = mqOk ? `4G MQTT 在线 (${snap.mqtt.detail})` : "等待 4G MQTT 接入";
+
+        // 设备下拉
+        const sel = $("deviceSelect");
+        const devs = snap.devices || [];
+        const active = snap.active_device;
+        if (active) state.selectedDeviceId = active.device_id;
+        sel.innerHTML = devs.map((d) => {
+          const tag = d.is_demo ? "演示" : (d.online ? "真机在线" : "离线");
+          const s = d.device_id === state.selectedDeviceId ? "selected" : "";
+          return `<option value="${esc(d.device_id)}" ${s}>${esc(d.device_id)} · ${esc(d.home_name || "")} (${tag})</option>`;
+        }).join("") || `<option value="">暂无设备</option>`;
+
+        $("badgeEvidence").textContent = String((snap.evidences || []).length);
+        const activeAlarms = (snap.incidents || []).filter((i) => i.status === "active").length;
+        $("badgeAlerts").textContent = String(activeAlarms || (snap.incidents || []).length);
+        $("badgeAlerts").className = "nav-badge tabular" + (activeAlarms > 0 ? " danger" : "");
+
+        // 静态参考音频地址
+        if (!$("refAudio3100").src) {
+          $("refAudio3100").src = apiUrl("api/reference/3100hz.wav");
+          $("refAudio520").src = apiUrl("api/reference/520hz.wav");
+          $("refAudioKitchen").src = apiUrl("api/reference/kitchen.wav");
+        }
+
+        if (!active) return;
+
+        // 1. Hero 状态横幅
+        const st = active.state || "MONITOR";
+        const banner = $("heroBanner");
+        banner.className = "card hero-banner";
+        const tagEl = $("heroStateTag");
+        if (st === "ALARM_TRANSLATE") {
+          banner.classList.add("state-alarm");
+          tagEl.className = "state-tag danger";
+          tagEl.textContent = "紧急告警 · 正在 520Hz 降频唤醒";
+          $("heroHeadline").textContent = "检测到 3.1kHz 烟感报警！已启动 520Hz 低频方波与逃生指引";
+        } else if (st === "VERIFY") {
+          banner.classList.add("state-verify");
+          tagEl.className = "state-tag warn";
+          tagEl.textContent = "声学复核中";
+          $("heroHeadline").textContent = "捕捉到疑似 3.1kHz 脉冲，正在执行双窗 Goertzel 复核";
+        } else if (st === "IN_CALL") {
+          banner.classList.add("state-call");
+          tagEl.className = "state-tag brand";
+          tagEl.textContent = "4G 免提通话中";
+          $("heroHeadline").textContent = "已接通家属 4G 双向语音对讲，可直接向卧室喊话";
+        } else if (st === "ACK_MUTED") {
+          tagEl.className = "state-tag safe";
+          tagEl.textContent = "已确认安全静音";
+          $("heroHeadline").textContent = "警报已确认安全并静音，保护期结束后自动恢复监听";
+        } else {
+          tagEl.className = "state-tag safe";
+          tagEl.textContent = active.online ? "守夜监听正常" : "设备离线";
+          $("heroHeadline").textContent = active.online
+            ? "卧室环境平稳，MIC1 非侵入周期监听 3.1kHz 烟感中"
+            : "守护终端暂时离线，请检查供电与 4G 天线";
+        }
+        $("heroMeta").innerHTML = `
+          <span>安装位置：${esc(active.home_name)} · ${esc(active.room_label)}</span>
+          <span>照护对象：${esc(active.elder_name)}</span>
+          <span class="tabular">最近心跳：${fmtTime(active.last_seen)}</span>
+        `;
+
+        // 2. 四项 KPI
+        const tc = active.temp_c != null ? Number(active.temp_c).toFixed(1) + " °C" : "-- °C";
+        const td = Number(active.temp_delta_c || 0);
+        $("kpiTemp").textContent = tc;
+        $("kpiTempSub").textContent = `湿度 ${active.humidity_rh != null ? Number(active.humidity_rh).toFixed(1) : "--"} %RH · 较基线 ${td >= 0 ? "+" : ""}${td.toFixed(1)} °C`;
+        const thermalWarn = td >= 2.0 || (active.temp_c != null && active.temp_c >= 46);
+        $("kpiThermalTag").className = "state-tag " + (thermalWarn ? "danger" : "safe");
+        $("kpiThermalTag").textContent = thermalWarn ? "异常温升" : "平稳";
+
+        const lv = active.light_v != null ? Number(active.light_v).toFixed(2) + " V" : "-- V";
+        const vpp = Number(active.flicker_vpp || 0);
+        $("kpiLight").textContent = lv;
+        $("kpiLightSub").textContent = `${active.is_dark ? "夜间暗室态" : "明亮室内"} · 闪烁抖动 Vpp ${vpp.toFixed(2)} V`;
+        const flickerWarn = vpp >= 0.22;
+        $("kpiLightTag").className = "state-tag " + (flickerWarn ? "danger" : "safe");
+        $("kpiLightTag").textContent = flickerWarn ? "火光闪烁" : "正常";
+
+        $("kpiListen").textContent = `${active.listen_count || 0} 次`;
+        $("kpiListenSub").textContent = `已拦截噪声误报 ${active.false_alarms_blocked || 0} 次 · 倾角 ${Number(active.tilt_deg || 0).toFixed(1)}°`;
+
+        $("kpiRsrp").textContent = active.rsrp != null ? `${active.rsrp} dBm` : (active.online ? "4G 正常" : "离线");
+        $("kpiNetSub").textContent = `SINR ${active.sinr != null ? active.sinr : "--"} dB · ${active.audio_backend || "UFS"} 余 ${Math.round((active.audio_free_bytes || 0) / 1024)} KB`;
+        $("kpiNetTag").className = "state-tag " + (active.online ? "safe" : "warn");
+        $("kpiNetTag").textContent = active.online ? "4G 在线" : "待重连";
+
+        // 3. 声学降频通道图与趋势图
+        const ac = active.last_acoustic || {};
+        $("acousticSummaryPill").textContent = `峰值频点：${ac.peak_freq_hz || "--"} Hz · 节拍：${ac.cadence_type || "待采样"}`;
+        $("chipInFreq").textContent = ac.peak_freq_hz ? `实测峰值 ${ac.peak_freq_hz} Hz` : "目标 3.0–3.2 kHz";
+        $("goertzelMetrics").textContent = `窄带集中度：${ac.tone_ratio_peak != null ? Math.round(ac.tone_ratio_peak * 100) + "%" : "--"} · 带外抑制 SNR：${ac.snr_db_peak != null ? ac.snr_db_peak + " dB" : "--"} · RMS：${ac.rms_peak || "--"}`;
+        $("bridgeTitle").textContent = st === "ALARM_TRANSLATE" ? "正在降频唤醒！" : "实时声学守夜";
+
+        if (state.activeView === "overview") {
+          drawGoertzelSpectrum($("canvasGoertzel"), ac);
+          draw520SquareWave($("canvas520Wave"), st === "ALARM_TRANSLATE");
+          drawTrendCanvas($("canvasTrend"), snap.telemetry || []);
+        }
+
+        // 最近动态
+        const recent = (snap.incidents || []).slice(0, 4);
+        $("overviewRecentList").innerHTML = recent.length
+          ? recent.map((it) => `
+              <div class="feed-item ${it.event_type === "smoke_alarm_translated" ? "alarm" : (it.status === "rejected_noise" ? "rejected" : "")}">
+                <div class="feed-head">
+                  <strong>${esc(it.event_type === "smoke_alarm_translated" ? "烟感触发 → 520Hz 降频唤醒" : (it.status === "rejected_noise" ? "噪声误报已拦截" : it.event_type))}</strong>
+                  <span class="muted tabular">${fmtTime(it.created_ts)}</span>
+                </div>
+                <div class="muted tabular">置信度 ${it.confidence}% · 峰值 ${it.peak_freq_hz || "--"} Hz · 状态 ${esc(it.status)}</div>
+              </div>`).join("")
+          : `<div class="empty-box">暂无告警事件，守夜人正在安静监听。</div>`;
+
+        // 4. 频谱实验室 & 录音证据库
+        if (state.activeView === "audio_lab") {
+          drawPresbycusisChart($("canvasPresbycusis"), snap.nfpa72);
+        }
+        const evs = snap.evidences || [];
+        $("evidenceList").innerHTML = evs.length
+          ? evs.map((ev, idx) => {
+              const tagCls = ev.sample_type === "alarm_evidence" ? "danger" : (ev.sample_type === "noise_rejected" ? "safe" : "brand");
+              const tagTxt = ev.sample_type === "alarm_evidence" ? "火警现场证据" : (ev.sample_type === "noise_rejected" ? "误报噪声拦截" : "现场听音采样");
+              return `
+                <div class="evidence-item">
+                  <div class="evidence-top">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                      <span class="state-tag ${tagCls}" style="margin:0;">${tagTxt}</span>
+                      <strong class="tabular">${esc(ev.event_id)}</strong>
+                      <span class="muted tabular">峰值 ${ev.peak_freq_hz || "--"} Hz · 节拍 ${esc(ev.cadence_type)} · 置信度 ${ev.confidence}%</span>
+                    </div>
+                    <span class="muted tabular">${fmtTime(ev.created_ts)} · ${(ev.wav_bytes / 1024).toFixed(1)} KB (${(ev.duration_ms / 1000).toFixed(1)}s)</span>
+                  </div>
+                  <div class="evidence-canvases">
+                    <div>
+                      <div class="muted" style="font-size:12px;margin-bottom:4px;">8kHz 现场录音时域包络</div>
+                      <canvas class="viz-canvas" style="height:110px;" id="evWf_${idx}"></canvas>
+                    </div>
+                    <div>
+                      <div class="muted" style="font-size:12px;margin-bottom:4px;">服务端 20 频点高分辨率频谱（红色为 3.1kHz 烟感带）</div>
+                      <canvas class="viz-canvas" style="height:110px;" id="evSp_${idx}"></canvas>
+                    </div>
+                  </div>
+                  <audio class="fluent-audio" controls preload="none" src="${apiUrl("api/evidence/" + encodeURIComponent(ev.event_id) + ".wav")}"></audio>
+                </div>`;
+            }).join("")
+          : `<div class="empty-box">暂无现场录音证据。可点击顶部「现场采样听音」或运行「全链路消防演练」生成真实 8kHz WAV。</div>`;
+
+        if (state.activeView === "audio_lab") {
+          evs.forEach((ev, idx) => {
+            drawMiniWaveform($("evWf_" + idx), ev.waveform_80);
+            drawMiniSpectrum($("evSp_" + idx), ev.detailed_spectrum);
+          });
+        }
+
+        // 5. 告警与通话流水
+        const incs = snap.incidents || [];
+        $("incidentFeed").innerHTML = incs.length
+          ? incs.map((it) => `
+              <div class="feed-item ${it.event_type === "smoke_alarm_translated" ? "alarm" : (it.status === "rejected_noise" ? "rejected" : "")}">
+                <div class="feed-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="state-tag ${it.status === "active" ? "danger" : (it.status === "acked" ? "safe" : "brand")}" style="margin:0;">${esc(it.status)}</span>
+                    <strong>${esc(it.event_id)}</strong>
+                  </div>
+                  <span class="muted tabular">${fmtTime(it.created_ts)}</span>
+                </div>
+                <div class="muted tabular">置信度 ${it.confidence}% · 峰值 ${it.peak_freq_hz || "--"} Hz · 节拍 ${esc(it.cadence_type)} · 翻译输出 ${it.wakeup_freq_hz || 520} Hz</div>
+                ${(it.reasons || []).length ? `<ul class="reason-ul">${it.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+                ${it.ack_by ? `<div class="muted" style="margin-top:6px;color:var(--safe-green);">已由 ${esc(it.ack_by)} 确认安全：${esc(it.ack_note)}（${fmtTime(it.ack_ts)}）</div>` : ""}
+              </div>`).join("")
+          : `<div class="empty-box">暂无告警记录。</div>`;
+
+        const calls = snap.call_logs || [];
+        $("callLogFeed").innerHTML = calls.length
+          ? calls.map((c) => `
+              <div class="feed-item">
+                <div class="feed-head">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="state-tag ${c.action === "callback_answered" ? "safe" : (c.action === "sms_alert" ? "brand" : "warn")}" style="margin:0;">${esc(c.action)}</span>
+                    <strong>${esc(c.name || "紧急联系人")}</strong>
+                    <span class="muted tabular">${esc(c.phone)}</span>
+                  </div>
+                  <span class="muted tabular">${fmtTime(c.created_ts)}</span>
+                </div>
+                <div class="muted">${esc(c.role)} · 通道 ${esc(c.mode)} · ${c.ok ? "成功" : "已镜像记录"}${c.detail ? " · " + esc(c.detail) : ""}</div>
+              </div>`).join("")
+          : `<div class="empty-box">暂无 4G 语音或短信外呼记录。</div>`;
+
+        // 6. 硬件体检与设置填充（仅当表单未被编辑时填充）
+        const caps = active.capabilities || {};
+        const hwItems = [
+          { name: "MIC1 声学采集 + 8Ω 扬声器", ok: caps.audio_ready, detail: `520Hz 方波 WAV ${caps.tone_520_ready ? "已就绪" : "待生成"}` },
+          { name: "STM32 Goertzel DSP 引擎", ok: true, detail: `空闲内存 ${Math.round((active.mem_free || 0) / 1024)} KB · 监听 ${active.listen_count || 0} 次` },
+          { name: "AHT20-F 温湿度 (0x38)", ok: caps.has_aht, detail: `当前 ${tc} / ${active.humidity_rh != null ? active.humidity_rh + "%RH" : "--"}` },
+          { name: "GL5528 光敏火光检测 (PC5)", ok: caps.has_ldr, detail: `当前 ${lv} · Vpp ${vpp.toFixed(2)}V` },
+          { name: "LIS2DH12 姿态防呆 (0x19)", ok: caps.has_imu, detail: `当前倾角 ${Number(active.tilt_deg || 0).toFixed(1)}°` },
+          { name: "EC200U 4G Cat.1 与语音", ok: active.online, detail: `IP ${active.ip_addr || "--"} · Voice ${caps.voice_ready ? "就绪" : "跳过"}` },
+          { name: "模组音频存储介质", ok: true, detail: `${active.audio_backend || "UFS"} 剩余 ${Math.round((active.audio_free_bytes || 0) / 1024)} KB` },
+          { name: "离线黑匣子补传队列", ok: true, detail: `待补传 ${active.queue_size || 0} 条 · 固件 ${active.firmware_version || "sg-1.0.0"}` },
+        ];
+        $("hwMatrix").innerHTML = hwItems.map((h) => `
+          <div class="hw-cell">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="hw-name">${esc(h.name)}</span>
+              <span class="dot ${h.ok ? "" : "warn"}"></span>
+            </div>
+            <div class="hw-detail tabular">${esc(h.detail)}</div>
+          </div>`).join("");
+
+        const cfg = active.config || {};
+        if (!document.activeElement || !document.activeElement.closest("#configForm")) {
+          $("cfgHome").value = cfg.home_name || active.home_name || "";
+          $("cfgRoom").value = cfg.room_label || active.room_label || "";
+          $("cfgElder").value = cfg.elder_name || active.elder_name || "";
+          $("cfgWakeFreq").value = cfg.wakeup_freq_hz || 520;
+          $("cfgMinRms").value = cfg.min_rms || 260;
+          $("cfgConfTh").value = cfg.alarm_confidence_threshold || 68;
+          $("cfgTempRise").value = cfg.temp_rise_c || 2.0;
+          $("cfgListenInt").value = cfg.listen_interval_ms || 9000;
+          $("cfgEscapeTts").value = cfg.escape_tts_text || "";
+          $("cfgContacts").value = (cfg.contacts || []).map((c) => `${c.name},${c.phone},${c.role || "家属"}`).join("\n");
+        }
+      }
+
+      async function refreshSnapshot(forceForm) {
+        try {
+          const q = state.selectedDeviceId ? `?device_id=${encodeURIComponent(state.selectedDeviceId)}` : "";
+          const snap = await apiJson("api/snapshot" + q);
+          if (forceForm && document.activeElement && document.activeElement.closest("#configForm")) {
+            document.activeElement.blur();
+          }
+          renderAll(snap);
+        } catch (err) {
+          $("mqttDot").className = "dot danger";
+          $("mqttText").textContent = "后端连接中断：" + err.message;
+        }
+      }
+
+      window.addEventListener("resize", () => {
+        if (state.snapshot) renderAll(state.snapshot);
+      });
+
+      refreshSnapshot(true);
+      setInterval(() => refreshSnapshot(false), 4500);
+    })();
+  </script>
+</body>
+</html>

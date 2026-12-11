@@ -1,0 +1,5 @@
+# server/ 后端与 web/ 看板仅依赖 Python 3.8+ 标准库，无需安装第三方包。
+# 以下依赖仅用于宿主机串口刷机（tools/deploy_smoke_guard.py）与自动化测试（tests/）：
+
+pyserial>=3.5
+pytest>=6.2
