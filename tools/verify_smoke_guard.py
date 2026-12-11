@@ -41,8 +41,16 @@ def check_web_js():
     print("[OK] web/smoke_guard.html 内联 JavaScript 语法校验通过")
 
 
+def check_shell():
+    sh_dir = os.path.join(ROOT_DIR, "scripts")
+    scripts = [os.path.join(sh_dir, fn) for fn in sorted(os.listdir(sh_dir)) if fn.endswith(".sh")]
+    if scripts:
+        subprocess.run(["bash", "-n", *scripts], check=True)
+        print(f"[OK] Shell 脚本语法校验通过（{len(scripts)} 个文件）")
+
+
 def run_pytest():
-    subprocess.run([sys.executable, "-m", "pytest", "-v", os.path.join(ROOT_DIR, "tests", "test_smoke_guard.py")], check=True)
+    subprocess.run([sys.executable, "-m", "pytest", "-v", os.path.join(ROOT_DIR, "tests")], check=True)
 
 
 def check_remote(url):
@@ -60,6 +68,7 @@ def main():
     args = parser.parse_args()
 
     check_python()
+    check_shell()
     check_web_js()
     run_pytest()
     if args.url:

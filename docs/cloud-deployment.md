@@ -1,11 +1,16 @@
 # 云服务器 HTTPS 部署与运维手册
 
-如果你希望异地子女通过手机浏览器随时打开加密 HTTPS 链接查看守夜状态、回听卧室上传的真实录音，可以把 `server/` 与 `web/` 部署到一台公网 Linux 主机（1 核 1 GB 内存即可流畅运行）。
+> **部署边界：**云脚本要求每次显式选择附加 Broker：指定 `host:port` 或用 `none` 关闭；省略会在远程操作前失败。本机 Broker 仍为 `127.0.0.1:1883`（SOS 可通过环境变量修改）。升级前请核对现有服务和设备使用的 Broker，选择 `none` 可能导致仍依赖原附加 Broker 的设备断联；使用公共 Broker 时只能传输无敏感信息的模拟数据。设备固件可能仍有公共 Broker 默认值，需单独检查并修改。HTTP API 没有内建身份认证，HTTPS 和环回后端并不提供访问控制；仅在可信网络或 VPN 中使用，公开访问前须另行配置并验证认证、授权和 MQTT 安全通道。共存代理片段拒绝 Nginx 接收到的明文 HTTP；若 TLS 在上游终止，需自行设计并验证安全的代理配置。部署脚本会修改远端配置、重启服务并重载 Nginx，请先检查现有站点及备份。
+
+
+> **安全风险：**本项目是消防提示原型，不能替代合规火灾报警系统或报警电话。HTTP API 没有内建身份认证；默认公共 MQTT 使用明文连接，云部署示例还允许匿名接入，录音和告警可能被读取或伪造。请勿公开真实录音；部署前须自行配置访问控制、MQTT 认证、主题权限和加密通道。
+
+在可信网络或 VPN 内，可以部署 `server/` 与 `web/` 并使用模拟录音验证功能；处理真实录音前必须先完成访问控制和通信安全适配。
 
 ## 一、云主机前置条件
 
 1. 系统建议 Debian 12/13 或 Ubuntu 22.04/24.04，安装好 `python3`、`nginx`、`mosquitto`、`certbot`。
-2. 防火墙与安全组放行 TCP `80`（Let's Encrypt 证书续签与跳转）、`443`（HTTPS 网页看板）与 `1883`（开发板 4G MQTT 上报）。
+2. 证书签发需要时开放 TCP `80`；HTTPS 和 MQTT 仅向经过授权的网络开放。
 3. 准备一个指向该主机的域名，或者使用免费泛解析域名（例如 `<ip-with-dashes>.sslip.io`）配合 `certbot --nginx` 申请正式 Let's Encrypt TLS 证书。
 4. 本地已配置好到云主机的 SSH 免密登录别名（例如 `~/.ssh/config` 中配置 `Host my-vps`）。
 
@@ -17,12 +22,7 @@
 sudo apt update && sudo apt install -y mosquitto mosquitto-clients nginx python3
 ```
 
-在 `/etc/mosquitto/conf.d/smoke_guard.conf` 中监听公网 1883（生产环境建议开启账号密码，测试环境先放开匿名）：
-
-```text
-listener 1883 0.0.0.0
-allow_anonymous true
-```
+为设备配置独立 MQTT 凭据、主题 ACL 和加密通道，并先验证设备端与服务端均可安全连接。当前示例未提供完整可验证的公网安全配置；完成适配前只在隔离网络中使用模拟数据，不要开启公网匿名监听。
 
 重启并确认状态：
 
@@ -38,16 +38,16 @@ sudo systemctl status mosquitto --no-pager
 在本地仓库根目录执行：
 
 ```bash
-./scripts/deploy_smoke_guard_cloud.sh <ssh-host> <https-domain> [extra-broker]
+./scripts/deploy_smoke_guard_cloud.sh <ssh-host> <https-domain> <extra-broker>
 ```
 
 示例：
 
 ```bash
-./scripts/deploy_smoke_guard_cloud.sh my-vps smoke.example.com broker.emqx.io:1883
+./scripts/deploy_smoke_guard_cloud.sh my-vps smoke.example.com none
 ```
 
-如果不需要额外桥接公共 EMQX，只连本机私有 Mosquitto，第三个参数传 `none` 即可：
+必须显式选择额外 Broker，关闭时第三个参数传 `none`：
 
 ```bash
 ./scripts/deploy_smoke_guard_cloud.sh my-vps smoke.example.com none
@@ -71,7 +71,7 @@ include /etc/nginx/snippets/quectel-coexist-*.conf;
 ```python
 "broker": "<你的云主机公网 IP 或域名>",
 "mqtt_port": 1883,
-"fallback_broker": "broker.emqx.io",
+"fallback_broker": "",
 ```
 
 随后增量刷入 `sg_config.py` 并软重启设备：

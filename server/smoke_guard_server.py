@@ -254,6 +254,9 @@ def create_server(host, port, store, bridge, public_url=""):
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
             if extra_headers:
                 for k, v in extra_headers.items():
                     self.send_header(k, v)
@@ -265,15 +268,36 @@ def create_server(host, port, store, bridge, public_url=""):
             self._send_bytes(status, body, "application/json; charset=utf-8")
 
         def _read_json(self):
-            ln = int(self.headers.get("Content-Length", "0") or 0)
-            if ln <= 0:
-                return {}
-            raw = self.rfile.read(min(ln, 1024 * 1024))
+            ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+            if ctype != "application/json":
+                self._send_json({"ok": False, "error": "Content-Type must be application/json"}, status=415)
+                return None
             try:
-                val = json.loads(raw.decode("utf-8", errors="replace"))
-                return val if isinstance(val, dict) else {}
-            except Exception:
+                ln = int(self.headers.get("Content-Length", "0") or 0)
+            except ValueError:
+                self._send_json({"ok": False, "error": "invalid Content-Length"}, status=400)
+                return None
+            if ln < 0 or ln > 65536:
+                self._send_json({"ok": False, "error": "request body too large"}, status=413)
+                return None
+            if ln == 0:
                 return {}
+            raw = self.rfile.read(ln)
+            try:
+                val = json.loads(raw.decode("utf-8"))
+            except Exception as e:
+                self._send_json({"ok": False, "error": f"invalid json: {e}"}, status=400)
+                return None
+            if not isinstance(val, dict):
+                self._send_json({"ok": False, "error": "JSON object required"}, status=400)
+                return None
+            return val
+
+        def do_OPTIONS(self):
+            self.send_response(405)
+            self.send_header("Allow", "GET, HEAD, POST")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def _send_wav_with_range(self, wav_bytes):
             total = len(wav_bytes)
@@ -378,8 +402,15 @@ def create_server(host, port, store, bridge, public_url=""):
 
             # 直接接收二进制 WAV 上传（支持板端 HTTP 流式上传或网页上传自定义 WAV 进行 Goertzel 测试）
             if path == "/api/evidence/upload":
-                ln = int(self.headers.get("Content-Length", "0") or 0)
-                if ln <= 44 or ln > 2 * 1024 * 1024:
+                try:
+                    ln = int(self.headers.get("Content-Length", "0") or 0)
+                except ValueError:
+                    self._send_json({"ok": False, "error": "invalid Content-Length"}, status=400)
+                    return
+                if ln > 2 * 1024 * 1024:
+                    self._send_json({"ok": False, "error": "request body too large", "size": ln}, status=413)
+                    return
+                if ln <= 44:
                     self._send_json({"ok": False, "error": "invalid_wav_size", "size": ln}, status=400)
                     return
                 wav_bytes = self.rfile.read(ln)
@@ -391,6 +422,8 @@ def create_server(host, port, store, bridge, public_url=""):
                 return
 
             body = self._read_json()
+            if body is None:
+                return
 
             if path == "/api/demo/scenario":
                 dev_id = str(body.get("device_id") or "demo_elder_room_01")

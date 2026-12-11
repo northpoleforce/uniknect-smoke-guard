@@ -13,7 +13,9 @@ case "$CMD" in
     python3 "$ROOT_DIR/tools/deploy_smoke_guard.py" "$@"
     ;;
   start)
-    python3 -u "$ROOT_DIR/server/smoke_guard_server.py" --host 0.0.0.0 --port 8094 --seed-demo "$@"
+    SMOKE_HOST="${SMOKE_HOST:-127.0.0.1}"
+    echo "监听地址: ${SMOKE_HOST}:8094（控制台没有内建认证；非回环监听前请设置访问控制）"
+    python3 -u "$ROOT_DIR/server/smoke_guard_server.py" --host "${SMOKE_HOST}" --port 8094 --seed-demo "$@"
     ;;
   sim)
     python3 -u "$ROOT_DIR/server/simulate_smoke_guard.py" "$@"

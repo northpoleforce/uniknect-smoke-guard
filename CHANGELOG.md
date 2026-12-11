@@ -2,6 +2,15 @@
 
 本文件按时间倒序记录 UniKnect SmokeGuard 的功能演进与实机修复。格式参考 Keep a Changelog，版本号遵循语义化版本规范。
 
+## [1.1.0] - 2026-12-11
+
+### 安全与部署加固
+
+- `server/smoke_guard_server.py` 补齐安全响应头、`OPTIONS` 405、`Content-Type: application/json`、请求体大小上限与 `Content-Length` 异常处理；`scripts/smoke_guard.sh` 默认监听改为 `127.0.0.1`。
+- `web/smoke_guard.html` 修正请求头合并顺序并对事件展示字段统一转义。
+- `scripts/deploy_smoke_guard_cloud.sh` 改为强制显式指定 `extra-broker`（`host:port` 或 `none`），共存代理片段拒绝非 HTTPS 请求；文档同步补充安全风险边界。
+- 新增 `tests/test_cloud_deploy_safety.py` 与 `tests/test_http_security.py`，并全量接入 `tools/verify_smoke_guard.py` 与 CI。
+
 ## [1.0.0] - 2026-12-11
 
 ### 新增

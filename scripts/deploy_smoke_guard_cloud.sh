@@ -3,13 +3,13 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [ "$#" -lt 2 ]; then
-  echo "用法: $0 <ssh-host> <https-domain> [extra-broker]"
-  echo "示例: $0 my-vps smoke.example.com broker.emqx.io:1883"
+  echo "用法: $0 <ssh-host> <https-domain> <extra-broker>"
+  echo "示例: $0 my-vps smoke.example.com none"
   exit 1
 fi
 REMOTE_HOST="$1"
 HTTPS_DOMAIN="$2"
-EXTRA_BROKER="${3:-broker.emqx.io:1883}"
+EXTRA_BROKER="${3:-}"
 
 REMOTE_DIR="/opt/quectel-smoke-guard"
 SERVICE_NAME="quectel-smoke-guard"
@@ -18,6 +18,12 @@ BIND_PORT="8094"
 PUBLIC_URL="https://${HTTPS_DOMAIN}/smoke/"
 
 echo "=== 部署烟感降频守夜人 HTTPS 共存服务 -> ${REMOTE_HOST} (${PUBLIC_URL}) ==="
+
+# 每次部署都要求明确选择，避免既有设备因默认值变化而断联。
+if [[ "$EXTRA_BROKER" != "none" && ! "$EXTRA_BROKER" =~ ^[a-zA-Z0-9._-]+:[0-9]+$ ]]; then
+  echo "[ERROR] 必须显式指定 extra-broker 为 host:port 或 none；先核对既有设备的 Broker" >&2
+  exit 1
+fi
 
 # 1. 部署前本地静态语法与单元测试校验
 python3 "$ROOT_DIR/tools/verify_smoke_guard.py"
@@ -114,6 +120,7 @@ location = /smoke {
 }
 
 location ^~ /smoke/ {
+    if (\$scheme != https) { return 403; }
     proxy_pass http://${BIND_HOST}:${BIND_PORT}/;
     proxy_http_version 1.1;
     proxy_set_header Host \$host;

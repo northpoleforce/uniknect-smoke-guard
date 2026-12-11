@@ -1196,8 +1196,8 @@
 
       async function apiJson(rel, opts = {}) {
         const res = await fetch(apiUrl(rel), {
-          headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
           ...opts,
+          headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -1915,7 +1915,7 @@
                   </div>
                   <span class="muted tabular">${fmtTime(it.created_ts)}</span>
                 </div>
-                <div class="muted tabular">置信度 ${it.confidence}% · 峰值 ${it.peak_freq_hz || "--"} Hz · 节拍 ${esc(it.cadence_type)} · 翻译输出 ${it.wakeup_freq_hz || 520} Hz</div>
+                <div class="muted tabular">置信度 ${esc(it.confidence)}% · 峰值 ${esc(it.peak_freq_hz || "--")} Hz · 节拍 ${esc(it.cadence_type)} · 翻译输出 ${esc(it.wakeup_freq_hz || 520)} Hz</div>
                 ${(it.reasons || []).length ? `<ul class="reason-ul">${it.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
                 ${it.ack_by ? `<div class="muted" style="margin-top:6px;color:var(--safe-green);">已由 ${esc(it.ack_by)} 确认安全：${esc(it.ack_note)}（${fmtTime(it.ack_ts)}）</div>` : ""}
               </div>`).join("")
